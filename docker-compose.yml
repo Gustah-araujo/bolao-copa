@@ -1,0 +1,71 @@
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: bolao-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - .:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - php
+    networks:
+      - bolao-net
+
+  php:
+    build:
+      context: ./docker/php
+      args:
+        UID: 1000
+        GID: 1000
+    container_name: bolao-php
+    volumes:
+      - .:/var/www/html
+    networks:
+      - bolao-net
+
+  mariadb:
+    image: mariadb:11
+    container_name: bolao-db
+    ports:
+      - "3306:3306"
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_PASSWORD}
+      MARIADB_DATABASE: ${DB_DATABASE}
+      MARIADB_USER: ${DB_USERNAME}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - bolao-mariadb-data:/var/lib/mysql
+    networks:
+      - bolao-net
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: bolao-pma
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: ${PMA_HOST}
+      PMA_PORT: ${PMA_PORT}
+      PMA_USER: ${PMA_USER}
+      PMA_PASSWORD: ${PMA_PASSWORD}
+    depends_on:
+      - mariadb
+    networks:
+      - bolao-net
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: bolao-mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - bolao-net
+
+networks:
+  bolao-net:
+    driver: bridge
+
+volumes:
+  bolao-mariadb-data:
