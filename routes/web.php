@@ -1,6 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\GuessController;
+use App\Http\Controllers\LeaderboardController;
+use App\Http\Controllers\MatchController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Middleware\AdminMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -24,7 +29,18 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::get('/ui-showcase', fn() => Inertia::render('UI/Showcase'));
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/matches', [MatchController::class, 'index'])->name('matches.index');
+    Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leaderboard.index');
+    Route::post('/guesses', [GuessController::class, 'store'])->name('guesses.store');
+});
+
+Route::middleware(['auth', 'verified', AdminMiddleware::class])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::post('/users', [UserController::class, 'store'])->name('users.store');
+});
+
+Route::get('/ui-showcase', fn () => Inertia::render('UI/Showcase'));
 
 Route::get('/api/ui-showcase-table', function () {
     $data = collect([

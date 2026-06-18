@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'football_data' => [
+        'url' => env('FOOTBALL_DATA_URL', 'https://api.football-data.org/v4'),
+        'key' => env('FOOTBALL_DATA_KEY'),
+    ],
+
 ];

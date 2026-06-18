@@ -5,10 +5,9 @@ import Dropdown from '@/Components/Dropdown'
 import { usePage } from '@inertiajs/react'
 import { PropsWithChildren, ReactNode } from 'react'
 import {
-    faHome,
-    faBuildingColumns,
-    faArrowRightArrowLeft,
-    faTags,
+    faFutbol,
+    faTrophy,
+    faUsers,
 } from '@fortawesome/free-solid-svg-icons'
 
 export default function Authenticated({
@@ -19,26 +18,27 @@ export default function Authenticated({
 
     const sidebarItems: SidebarItem[] = [
         {
-            label: 'Dashboard',
-            href: route('dashboard'),
-            icon: faHome,
-            active: route().current('dashboard'),
+            label: 'Jogos',
+            href: route('matches.index'),
+            icon: faFutbol,
+            active: route().current('matches.index'),
         },
         {
-            label: 'Accounts',
-            href: '/accounts',
-            icon: faBuildingColumns,
+            label: 'Classificação',
+            href: route('leaderboard.index'),
+            icon: faTrophy,
+            active: route().current('leaderboard.index'),
         },
-        {
-            label: 'Transactions',
-            href: '/transactions',
-            icon: faArrowRightArrowLeft,
-        },
-        {
-            label: 'Categories',
-            href: '/categories',
-            icon: faTags,
-        },
+        ...(user.is_admin
+            ? [
+                  {
+                      label: 'Usuários',
+                      href: route('admin.users.index'),
+                      icon: faUsers,
+                      active: route().current('admin.users.index'),
+                  },
+              ]
+            : []),
     ]
 
     return (
